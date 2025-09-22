@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Python Fundamentals Quiz</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #121a2b; --accent: #4f9cf9; --text: #e7eefb;
+      --muted: #a9b4c7; --danger: #ff6b6b; --success: #22c55e; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, Segoe UI, Roboto, Ubuntu, Arial;
+      background: linear-gradient(135deg, #0b1220, #0e1430);
+      color: var(--text); min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 24px; line-height: 1.5;
+    }
+    .container { width: 100%; max-width: 900px; background: var(--card);
+      border: 1px solid #1e2a44; border-radius: 18px; padding: 24px 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
+    h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: 0.3px; }
+    .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    input[type="text"], input[type="email"] {
+      background: #0b1324; color: var(--text); border: 1px solid #273552;
+      padding: 10px 12px; border-radius: 10px; flex: 1 1 240px;
+    }
+    button {
+      background: var(--accent); color: white; border: none; padding: 12px 16px;
+      border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+    }
+    button:hover { background: #3a8df5; transform: translateY(-1px); }
+    button[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .timer {
+      margin-left: auto; font-weight: 700; background: #0b1324; border: 1px solid #273552;
+      padding: 10px 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .badge { border: 1px solid #2b3b5f; padding: 4px 8px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .question { background: #0c1528; border: 1px solid #223155; border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .qtext { font-weight: 600; margin-bottom: 10px; }
+    .options { display: grid; gap: 8px; }
+    .opt label {
+      display: flex; gap: 10px; align-items: flex-start; background: #0b1324;
+      border: 1px solid #1e2a44; padding: 10px; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .opt label:hover { background: #0f1729; border-color: #2a3c65; }
+    .footer { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-top: 16px; flex-wrap: wrap; }
+    .result { margin-top: 20px; padding: 16px; border-radius: 12px; border: 1px solid #213153; background: #0b1324; display: none; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid #2b3b5f; color: var(--muted); }
+    .danger { color: var(--danger); } .success { color: var(--success); }
+    .muted { color: var(--muted); } .warning { color: var(--warning); }
+    .hidden { display: none; }
+    .msg {
+      margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid #3b2a2a;
+      background: #231416; color: #ffb4b4; display: none;
+    }
+    .hr { height: 1px; background: #1e2a44; margin: 16px 0; }
+    .progress-bar { width: 100%; height: 6px; background: #0b1324; border-radius: 3px; margin: 16px 0; overflow: hidden; }
+    .progress { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+    .question-counter { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .question-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+    .question-nav button { background: #1e2a44; }
+    .question-nav button:hover { background: #2a3c65; }
+    .score-display { text-align: center; margin: 20px 0; padding: 20px; background: #0c1528; border-radius: 12px; border: 1px solid #223155; }
+    .score-value { font-size: 48px; font-weight: bold; color: var(--success); margin: 10px 0; }
+    .score-text { font-size: 24px; margin-bottom: 10px; }
+    .result-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+    .detail-card { background: #0b1324; padding: 15px; border-radius: 10px; border: 1px solid #1e2a44; }
+    .correct-answers { color: var(--success); }
+    .incorrect-answers { color: var(--danger); }
+    .percentage { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Python Fundamentals Quiz</h1>
+    <p class="subtitle">Test your Python knowledge with this timed quiz. Results are shown immediately after submission.</p>
+    <div class="row">
+      <input id="studentName" type="text" placeholder="Full Name (required)" required/>
+      <input id="studentEmail" type="email" placeholder="Email (optional)" />
+      <span class="timer" id="timer"><span>⏱</span><span id="timeLeft">--:--</span></span>
+    </div>
+    <div id="msg" class="msg"></div>
+    <div class="row">
+      <span class="badge">Duration: 30 minutes</span>
+      <span class="badge">30 Multiple Choice Questions</span>
+      <span class="badge">Total Marks: 30</span>
+    </div>
+    <div class="hr"></div>
+
+    <div id="intro">
+      <p><strong>Instructions:</strong> 30 MCQs, one correct answer each. Your time starts when you press <em>Start Quiz</em>.</p>
+      <button id="startBtn" disabled>Start Quiz</button>
+    </div>
+
+    <form id="quizForm" class="hidden">
+      <div class="progress-bar"><div class="progress" id="progress"></div></div>
+      <div class="question-counter" id="questionCounter">Question 1 of 30</div>
+      <div id="questionsContainer"></div>
+      <div class="question-nav">
+        <button type="button" id="prevBtn">Previous</button>
+        <button type="button" id="nextBtn">Next</button>
+      </div>
+    </form>
+
+    <div class="footer">
+      <div class="pill">Questions: <span id="qCount">0</span></div>
+      <div><button id="submitBtn" class="hidden">Submit Quiz</button></div>
+    </div>
+
+    <div id="result" class="result">
+      <div class="score-display">
+        <div class="score-text">Your Score:</div>
+        <div class="score-value" id="scoreValue">0/30</div>
+        <div id="scoreMessage">Keep practicing!</div>
+      </div>
+      <div class="result-details">
+        <div class="detail-card"><h3>Correct Answers</h3><p class="correct-answers" id="correctCount">0</p></div>
+        <div class="detail-card"><h3>Incorrect Answers</h3><p class="incorrect-answers" id="incorrectCount">0</p></div>
+        <div class="detail-card"><h3>Percentage</h3><p class="percentage" id="percentage">0%</p></div>
+        <div class="detail-card"><h3>Time Taken</h3><p id="timeTaken">--:--</p></div>
+      </div>
+      <div id="performanceFeedback" style="margin-top: 20px; padding: 15px; background: #0c1528; border-radius: 10px;">
+        <h3>Performance Feedback</h3>
+        <p id="feedbackText">Your results will appear here after submission.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      // ===== Utilities & Element refs =====
+      const $ = (id) => document.getElementById(id);
+      const studentName = $('studentName'), startBtn = $('startBtn'), submitBtn = $('submitBtn');
+      const quizForm = $('quizForm'), resultBox = $('result'), qCount = $('qCount');
+      const timeLeft = $('timeLeft'), msg = $('msg'), progressBar = $('progress');
+      const questionsContainer = $('questionsContainer'), questionCounter = $('questionCounter');
+      const prevBtn = $('prevBtn'), nextBtn = $('nextBtn');
+      const scoreValue = $('scoreValue'), scoreMessage = $('scoreMessage');
+      const correctCount = $('correctCount'), incorrectCount = $('incorrectCount');
+      const percentage = $('percentage'), timeTaken = $('timeTaken'), feedbackText = $('feedbackText');
+
+      function getMinutesFromURL(defaultMin = 30) {
+        const p = new URLSearchParams(window.location.search);
+        const m = parseInt(p.get('min'), 10);
+        return Number.isFinite(m) && m > 0 ? m : defaultMin;
+      }
+      const minutes = getMinutesFromURL(30);
+      timeLeft.textContent = String(minutes).padStart(2, '0') + ":00";
+
+      let remaining = 0, timerId = null;
+      let currentQuestionIndex = 0;
+      let questions = [];          // shuffled, rendered questions
+      let totalQuestions = 0;
+
+      function formatTime(s) {
+        const m = Math.floor(s / 60), r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      // Enable Start when name is plausible
+      studentName.addEventListener('input', () => {
+        startBtn.disabled = studentName.value.trim().length < 2;
+      });
+
+      // ===== Question bank =====
+      const bank = [
+        {q:"Which of the following is a valid variable name in Python?",o:["my_variable","2nd_variable","my-variable","global"],a:0},
+        {q:"What is the output of: print(3 * 'hi')?",o:["hihihi","3hi","Error","hi hi hi"],a:0},
+        {q:"Which keyword is used to define a function in Python?",o:["def","function","define","func"],a:0},
+        {q:"What does the 'type()' function return?",o:["The data type of the object","The memory address","The value of the object","The length of the object"],a:0},
+        {q:"Which of these is a mutable data type in Python?",o:["List","Tuple","String","Integer"],a:0},
+        {q:"What is the result of: bool(0)?",o:["False","True","0","Error"],a:0},
+        {q:"Which data type would be best for storing a sequence of characters?",o:["str","int","list","dict"],a:0},
+        {q:"What is the output of: print(10 // 3)?",o:["3","3.333","3.0","4"],a:0},
+        {q:"How do you add an element to the end of a list?",o:["append()","add()","insert()","push()"],a:0},
+        {q:"What does my_list[1:3] return for my_list = [1, 2, 3, 4]?",o:["[2, 3]","[1, 2]","[2, 3, 4]","[1, 2, 3]"],a:0},
+        {q:"Which method removes and returns the last element of a list?",o:["pop()","remove()","delete()","clear()"],a:0},
+        {q:"How do you create a shallow copy of a list?",o:["list.copy()","list.clone()","list.uplicate()","copy(list)"],a:0},
+        {q:"How are tuples different from lists?",o:["Tuples are immutable","Tuples can't store numbers","Tuples use curly braces","Tuples are faster to create"],a:0},
+        {q:"What is the result of: tuple([1, 2, 3])?",o:["(1, 2, 3)","[1, 2, 3]","{1, 2, 3}","Error"],a:0},
+        {q:"Can a tuple contain elements of different data types?",o:["Yes","No","Only if declared","Only in Python 2"],a:0},
+        {q:"How do you access the first element of a tuple?",o:["tuple[0]","tuple(0)","tuple.first","tuple.get(0)"],a:0},
+        {q:"What is the correct syntax for an if statement?",o:["if condition:","if (condition):","if condition then","if: condition"],a:0},
+        {q:"Which keyword is used for 'otherwise if' conditions?",o:["elif","else if","elseif","otherwise"],a:0},
+        {q:"What will 'if not False:' evaluate to?",o:["True","False","Error","None"],a:0},
+        {q:"How many elif blocks can you have after an if statement?",o:["As many as needed","Only one","Maximum three","Maximum five"],a:0},
+        {q:"Which Python version introduced the match statement?",o:["3.10","3.8","3.6","3.0"],a:0},
+        {q:"What is the match statement similar to in other languages?",o:["switch statement","if statement","for loop","while loop"],a:0},
+        {q:"Which symbol is used for the default case in a match statement?",o:["case _:","case default:","case else:","case *:"],a:0},
+        {q:"Can match statements check for patterns beyond simple values?",o:["Yes","No","Only in specific cases","Only with imports"],a:0},
+        {q:"Which loop is used when you know how many iterations you need?",o:["for","while","do-while","repeat"],a:0},
+        {q:"What does the 'break' statement do in a loop?",o:["Exits the loop immediately","Skips the current iteration","Restarts the loop","Pauses the loop"],a:0},
+        {q:"What is the output of: for i in range(2): print(i)",o:["0 1","1 2","0 1 2","1"],a:0},
+        {q:"Which statement skips the rest of the current iteration?",o:["continue","break","pass","skip"],a:0},
+        {q:"What is the result of: 2 ** 3?",o:["8","6","9","5"],a:0},
+        {q:"Which operator checks if two values are equal?",o:["==","=","===","equals"],a:0},
+        {q:"What does the 'is' operator check?",o:["Object identity","Value equality","Type equality","Memory size"],a:0},
+        {q:"Which operator has the highest precedence?",o:["**","*","+","=="],a:0}
+      ];
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ===== Persistence helpers =====
+      function getStoredAnswer(i) {
+        const stored = localStorage.getItem(`pythonQuizAnswer-${i}`);
+        return stored !== null ? parseInt(stored, 10) : null;
+      }
+      function storeAnswer(i, v) {
+        localStorage.setItem(`pythonQuizAnswer-${i}`, v);
+      }
+
+      // ===== UI updates =====
+      function updateProgress() {
+        let answered = 0;
+        for (let i = 0; i < totalQuestions; i++) {
+          if (getStoredAnswer(i) !== null) answered++;
+        }
+        progressBar.style.width = `${(answered / totalQuestions) * 100}%`;
+      }
+      function updateQuestionCounter() {
+        questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
+      }
+
+      // ===== Render & Navigation =====
+      function renderQuiz() {
+        questions = shuffle(bank);
+        totalQuestions = questions.length;
+        questionsContainer.innerHTML = '';
+        currentQuestionIndex = 0;
+
+        questions.forEach((b, i) => {
+          const div = document.createElement('div');
+          div.className = 'question';
+          div.id = `question-${i}`;
+          div.style.display = i === 0 ? 'block' : 'none';
+          div.innerHTML = `
+            <div class="qtext">Q${i+1}. ${b.q}</div>
+            <div class="options">
+              ${b.o.map((opt, j) => `
+                <div class="opt">
+                  <label>
+                    <input type="radio" name="q${i}" value="${j}" ${getStoredAnswer(i) === j ? 'checked' : ''}/>
+                    ${opt}
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          questionsContainer.appendChild(div);
+        });
+
+        quizForm.dataset.key = JSON.stringify(questions.map(b => b.a));
+        qCount.textContent = totalQuestions;
+
+        // Initial nav state
+        prevBtn.disabled = true;
+        nextBtn.disabled = totalQuestions <= 1;
+
+        updateProgress();
+        updateQuestionCounter();
+      }
+
+      function navigate(direction) {
+        // Save current answer (if selected)
+        const currentEl = document.getElementById(`question-${currentQuestionIndex}`);
+        if (currentEl) {
+          const selected = currentEl.querySelector('input[type="radio"]:checked');
+          if (selected) storeAnswer(currentQuestionIndex, parseInt(selected.value, 10));
+          currentEl.style.display = 'none';
+        }
+
+        // Bounds
+        currentQuestionIndex = Math.min(Math.max(currentQuestionIndex + direction, 0), totalQuestions - 1);
+
+        // Show new
+        const nextEl = document.getElementById(`question-${currentQuestionIndex}`);
+        if (nextEl) nextEl.style.display = 'block';
+
+        // Update nav buttons and counters
+        prevBtn.disabled = currentQuestionIndex === 0;
+        nextBtn.disabled = currentQuestionIndex === totalQuestions - 1;
+        updateQuestionCounter();
+        updateProgress();
+      }
+
+      // ===== Grading & Submit =====
+      function gradeQuiz() {
+        const key = JSON.parse(quizForm.dataset.key);
+        let score = 0;
+        for (let i = 0; i < totalQuestions; i++) {
+          const stored = getStoredAnswer(i);
+          if (stored !== null && stored === key[i]) score++;
+        }
+        return { score, total: key.length };
+      }
+
+      function submit() {
+        const { score, total } = gradeQuiz();
+        if (timerId) clearInterval(timerId);
+
+        // Time taken
+        const timeElapsed = minutes * 60 - remaining;
+
+        // Clear stored answers
+        for (let i = 0; i < total; i++) {
+          localStorage.removeItem(`pythonQuizAnswer-${i}`);
+        }
+
+        // Results
+        scoreValue.textContent = `${score}/${total}`;
+        correctCount.textContent = score;
+        incorrectCount.textContent = total - score;
+        const percent = ((score / total) * 100).toFixed(1);
+        percentage.textContent = `${percent}%`;
+        timeTaken.textContent = formatTime(timeElapsed);
+
+        let message = "";
+        if (percent >= 90) message = "Outstanding! You have excellent Python knowledge.";
+        else if (percent >= 80) message = "Great job! You have a strong understanding of Python.";
+        else if (percent >= 70) message = "Good work! You have a solid foundation in Python.";
+        else if (percent >= 60) message = "Not bad! Review the topics you missed.";
+        else if (percent >= 50) message = "You passed! Keep studying to improve your score.";
+        else message = "Keep practicing! Python takes time to master.";
+        scoreMessage.textContent = message;
+
+        let feedback = "";
+        if (percent >= 80) feedback = "You demonstrated strong knowledge across all Python fundamentals. Consider exploring more advanced topics like decorators, generators, and context managers.";
+        else if (percent >= 60) feedback = "You have a good grasp of Python basics. Focus on areas where you lost points to strengthen your understanding.";
+        else feedback = "Review the basic concepts of Python, particularly data types, control structures, and functions. Practice coding regularly to improve.";
+        feedbackText.textContent = feedback;
+
+        resultBox.style.display = 'block';
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      // ===== Event bindings (no inline handlers) =====
+      startBtn.addEventListener('click', () => {
+        if (studentName.value.trim().length < 2) {
+          msg.style.display = 'block';
+          msg.textContent = "Please enter your name first";
+          return;
+        }
+        $('intro').classList.add('hidden');
+        quizForm.classList.remove('hidden');
+        submitBtn.classList.remove('hidden');
+
+        renderQuiz();
+
+        remaining = minutes * 60;
+        timeLeft.textContent = formatTime(remaining);
+        timerId = setInterval(() => {
+          remaining--;
+          timeLeft.textContent = formatTime(remaining);
+          if (remaining <= 300) {
+            timeLeft.parentElement.style.color = remaining <= 60 ? 'var(--danger)' : 'var(--warning)';
+          }
+          if (remaining <= 0) {
+            clearInterval(timerId);
+            submit();
+          }
+        }, 1000);
+      });
+
+      prevBtn.addEventListener('click', () => navigate(-1));
+      nextBtn.addEventListener('click', () => navigate(1));
+
+      // Save answer immediately on selection
+      questionsContainer.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t && t.type === 'radio' && t.name.startsWith('q')) {
+          const idx = parseInt(t.name.slice(1), 10);
+          storeAnswer(idx, parseInt(t.value, 10));
+          updateProgress();
+        }
+      });
+
+      submitBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        submit();
+      });
+
+      // Optional: keyboard navigation (Left/Right arrows)
+      document.addEventListener('keydown', (e) => {
+        if (quizForm.classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight' && !nextBtn.disabled) navigate(1);
+        if (e.key === 'ArrowLeft' && !prevBtn.disabled) navigate(-1);
+      });
+    })();
+  </script>
+</body>
+</html>
